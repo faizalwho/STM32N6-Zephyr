@@ -160,9 +160,3 @@ resolution or the number of buffers.
   settings are fixed. See [Image quality](#image-quality).
 - **The new firmware does not start after flashing:** check that both boot
   switches are at 0 and power cycle the board.
-
-## License
-
-[src/isp.c](src/isp.c), [Kconfig](Kconfig), [CMakeLists.txt](CMakeLists.txt) and
-the files in [boards/](boards/) carry `SPDX-License-Identifier: Apache-2.0`.
-Copyright notices are kept in the individual file headers.
