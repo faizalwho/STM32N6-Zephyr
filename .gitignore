@@ -1,0 +1,32 @@
+# Build output
+build/
+build_*/
+build-*/
+twister-out*/
+
+# Editors and IDEs
+.vscode/
+.vs/
+.idea/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# clangd and code indexing
+.cache/
+compile_commands.json
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
