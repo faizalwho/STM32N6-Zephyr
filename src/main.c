@@ -1,26 +1,13 @@
-/*
- * Copyright (c) 2024 Charles Dias <charlesdias.cd@outlook.com>
- *
- * SPDX-License-Identifier: Apache-2.0
- */
-
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/video/video.h>
+#include <zephyr/drivers/i2c.h>
 
 #include <lvgl.h>
 
 LOG_MODULE_REGISTER(main, CONFIG_LOG_DEFAULT_LEVEL);
-
-#if !DT_HAS_CHOSEN(zephyr_camera)
-#error No camera chosen in devicetree. Missing "--shield" or "--snippet video-sw-generator" flag?
-#endif
-
-#if !DT_HAS_CHOSEN(zephyr_display)
-#error No display chosen in devicetree. Missing "--shield" flag?
-#endif
 
 int main(void)
 {
@@ -160,6 +147,33 @@ int main(void)
 		return 0;
 	}
 
+	//disable mirroring in the screen
+	const struct i2c_dt_spec sensor = I2C_DT_SPEC_GET(DT_NODELABEL(imx335));
+	const uint8_t hreverse[] = { 0x30, 0x4E, 0x01 };
+	
+	if(i2c_write_dt(&sensor, hreverse, sizeof(hreverse))){
+		LOG_WRN("unable to mirror the image");
+	}
+
+	/* Sensor gain in thousandths of a dB, 0 to 72000 */
+	struct video_control gain = {.id = VIDEO_CID_ANALOGUE_GAIN, .val = 26000};
+
+	if (video_set_ctrl(video_dev, &gain)) {
+		LOG_WRN("Unable to set gain");
+	}
+
+	/*
+	 * Must follow the stream start: only then is the sensor in its binned
+	 * mode, which is needed for rates above 30 fps.
+	 */
+	struct video_frmival frmival = {.numerator = 1, .denominator = 60};
+
+	if (video_set_frmival(video_dev, &frmival)) {
+		LOG_WRN("Unable to set frame rate");
+	} else {
+		LOG_INF("- Frame rate: %u fps", frmival.denominator);
+	}
+
 	err = display_blanking_off(display_dev);
 	if (err < 0 && err != -ENOSYS) {
 		LOG_ERR("Failed to turn blanking off (error %d)", err);
@@ -169,7 +183,7 @@ int main(void)
 	lv_img_dsc_t video_img = {
 		.header.w = CONFIG_VIDEO_WIDTH,
 		.header.h = CONFIG_VIDEO_HEIGHT,
-		.data_size = CONFIG_VIDEO_WIDTH * CONFIG_VIDEO_HEIGHT * sizeof(lv_color_t),
+		.data_size = fmt.size,
 		.header.cf = LV_COLOR_FORMAT_NATIVE,
 	};
 

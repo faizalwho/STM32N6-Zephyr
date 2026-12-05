@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* 25 MHz LCD pixel clock (1200 MHz / 48) for a refresh rate of about 61 Hz */
+&ic16 {
+	ic-div = <48>;
+};
